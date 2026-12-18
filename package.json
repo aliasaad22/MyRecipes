@@ -1,0 +1,12 @@
+
+{
+  "name": "myrecipes",
+  "version": "1.0.0",
+  "description": "MyRecipes - Recipe management application",
+  "private": true,
+  "scripts": {
+    "run": "node -e \"console.log('MyRecipes servers worden binnenkort gestart')\"",
+    "test": "echo \"Tests worden binnenkort toegevoegd\""
+  },
+  "type": "commonjs"
+}
