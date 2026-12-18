@@ -8,8 +8,10 @@
     "test": "echo \"Tests worden binnenkort toegevoegd\""
   },
   "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "mariadb": "^3.5.6"
   },
   "type": "commonjs",
   "devDependencies": {
