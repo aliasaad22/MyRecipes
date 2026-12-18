@@ -7,7 +7,7 @@ const PORT = 3000;
 // JSON-aanvragen kunnen verwerken
 app.use(express.json());
 
-// Eerste testroute
+// Health-check voor API Gateway
 app.get("/api/health", (req, res) => {
     res.status(200).json({
         message: "MyRecipes API Gateway werkt!",
