@@ -153,6 +153,64 @@ app.put("/api/categories/:id", async (req, res) => {
     }
 });
 
+// Nieuw recept toevoegen (alleen voor ingelogde gebruikers)
+app.post("/api/recipes", authMiddleware, async (req, res) => {
+    try {
+        const { title, description, categoryId } = req.body;
+
+        // Gegevens controleren
+        if (
+            typeof title !== "string" ||
+            title.trim() === "" ||
+            !Number.isInteger(categoryId) ||
+            categoryId <= 0
+        ) {
+            return res.status(400).json({
+                message: "Een geldige titel en categorie zijn verplicht."
+            });
+        }
+
+        // Controleren of de categorie bestaat
+        const category = await prisma.category.findUnique({
+            where: { id: categoryId }
+        });
+
+        if (!category) {
+            return res.status(404).json({
+                message: "Categorie niet gevonden."
+            });
+        }
+
+        // Recept opslaan
+        const recipe = await prisma.recipe.create({
+            data: {
+                title: title.trim(),
+                description: typeof description === "string"
+                    ? description.trim()
+                    : null,
+                userId: req.userId,
+                categoryId: categoryId
+            },
+            include: {
+                category: true
+            }
+        });
+
+        return res.status(201).json({
+            message: "Recept succesvol toegevoegd.",
+            recipe: recipe
+        });
+
+    } catch (error) {
+        console.error("Fout bij toevoegen recept:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het toevoegen van het recept."
+        });
+    }
+});
+
+
 // Alle recepten ophalen
 app.get("/api/recipes", async (req, res) => {
     try {
