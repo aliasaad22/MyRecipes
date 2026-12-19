@@ -209,7 +209,82 @@ app.post("/api/recipes", authMiddleware, async (req, res) => {
         });
     }
 });
+// Bestaand recept aanpassen (alleen door de eigenaar)
+app.put("/api/recipes/:id", authMiddleware, async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const { title, description, categoryId } = req.body;
 
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig recept-ID."
+            });
+        }
+
+        if (
+            typeof title !== "string" ||
+            title.trim() === "" ||
+            !Number.isInteger(categoryId) ||
+            categoryId <= 0
+        ) {
+            return res.status(400).json({
+                message: "Een geldige titel en categorie zijn verplicht."
+            });
+        }
+
+        const recipe = await prisma.recipe.findUnique({
+            where: { id: id }
+        });
+
+        if (!recipe) {
+            return res.status(404).json({
+                message: "Recept niet gevonden."
+            });
+        }
+
+        if (recipe.userId !== req.userId) {
+            return res.status(403).json({
+                message: "Je mag alleen je eigen recepten aanpassen."
+            });
+        }
+
+        const category = await prisma.category.findUnique({
+            where: { id: categoryId }
+        });
+
+        if (!category) {
+            return res.status(404).json({
+                message: "Categorie niet gevonden."
+            });
+        }
+
+        const updatedRecipe = await prisma.recipe.update({
+            where: { id: id },
+            data: {
+                title: title.trim(),
+                description: typeof description === "string"
+                    ? description.trim()
+                    : null,
+                categoryId: categoryId
+            },
+            include: {
+                category: true
+            }
+        });
+
+        return res.status(200).json({
+            message: "Recept succesvol aangepast.",
+            recipe: updatedRecipe
+        });
+
+    } catch (error) {
+        console.error("Fout bij aanpassen recept:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het aanpassen van het recept."
+        });
+    }
+});
 // Eén recept ophalen
 app.get("/api/recipes/:id", async (req, res) => {
     try {
