@@ -171,7 +171,25 @@ app.put("/api/categories/:id", async (req, res) => {
     }
 });
 
+// Alle recepten ophalen
+app.get("/api/recipes", async (req, res) => {
+    try {
+        const recipes = await prisma.recipe.findMany({
+            include: {
+                category: true
+            }
+        });
 
+        return res.status(200).json(recipes);
+
+    } catch (error) {
+        console.error("Fout bij ophalen recepten:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het ophalen van recepten."
+        });
+    }
+});
 
 // Server starten
 app.listen(PORT, () => {
