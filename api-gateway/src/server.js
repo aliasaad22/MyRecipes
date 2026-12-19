@@ -1,7 +1,8 @@
-
+require("dotenv").config();
+const authMiddleware = require("./middleware/authMiddleware");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-require("dotenv").config();
+
 
 const express = require("express");
 const prisma = require("./data/prisma");
@@ -17,6 +18,13 @@ app.get("/api/health", (req, res) => {
     res.status(200).json({
         message: "MyRecipes API Gateway werkt!",
         status: "OK"
+    });
+});
+// Beveiligde testendpoint
+app.get("/api/auth/profile", authMiddleware, (req, res) => {
+    res.status(200).json({
+        message: "Je bent succesvol ingelogd.",
+        userId: req.userId
     });
 });
 
