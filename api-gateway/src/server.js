@@ -7,6 +7,7 @@ const prisma = require("./data/prisma");
 const app = express();
 const PORT = 3000;
 
+// Middleware
 app.use(express.json());
 
 // Health-check
@@ -22,12 +23,52 @@ app.get("/api/categories", async (req, res) => {
     try {
         const categories = await prisma.category.findMany();
 
-        res.status(200).json(categories);
+        return res.status(200).json(categories);
     } catch (error) {
         console.error("Fout bij ophalen categorieën:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Er is een fout opgetreden bij het ophalen van categorieën."
+        });
+    }
+});
+
+// Nieuwe categorie toevoegen
+app.post("/api/categories", async (req, res) => {
+    try {
+        const { name } = req.body;
+
+        // Controleren of de naam geldig is
+        if (typeof name !== "string" || name.trim() === "") {
+            return res.status(400).json({
+                message: "De categorienaam is verplicht."
+            });
+        }
+
+        // Categorie opslaan in MySQL
+        const category = await prisma.category.create({
+            data: {
+                name: name.trim()
+            }
+        });
+
+        return res.status(201).json(category);
+
+    } catch (error) {
+        // Dubbele categorienaam voorkomen
+        if (
+            error.code === "P2002" ||
+            error.message?.includes("Unique constraint failed")
+        ) {
+            return res.status(409).json({
+                message: "Deze categorie bestaat al."
+            });
+        }
+
+        console.error("Fout bij toevoegen categorie:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het toevoegen van de categorie."
         });
     }
 });
