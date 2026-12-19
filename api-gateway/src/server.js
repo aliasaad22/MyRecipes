@@ -24,11 +24,9 @@ app.get("/api/health", (req, res) => {
 app.get("/api/categories", async (req, res) => {
     try {
         const categories = await prisma.category.findMany();
-
         return res.status(200).json(categories);
     } catch (error) {
         console.error("Fout bij ophalen categorieën:", error);
-
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het ophalen van categorieën."
         });
@@ -40,42 +38,32 @@ app.post("/api/categories", async (req, res) => {
     try {
         const { name } = req.body;
 
-        // Controleren of de naam geldig is
         if (typeof name !== "string" || name.trim() === "") {
             return res.status(400).json({
                 message: "De categorienaam is verplicht."
             });
         }
 
-        // Categorie opslaan in MySQL
         const category = await prisma.category.create({
-            data: {
-                name: name.trim()
-            }
+            data: { name: name.trim() }
         });
 
         return res.status(201).json(category);
-
     } catch (error) {
-        // Dubbele categorienaam voorkomen
-        if (
-            error.code === "P2002" ||
-            error.message?.includes("Unique constraint failed")
-        ) {
+        if (error.code === "P2002") {
             return res.status(409).json({
                 message: "Deze categorie bestaat al."
             });
         }
 
         console.error("Fout bij toevoegen categorie:", error);
-
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het toevoegen van de categorie."
         });
     }
 });
 
- // Categorie verwijderen
+// Categorie verwijderen
 app.delete("/api/categories/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -96,44 +84,37 @@ app.delete("/api/categories/:id", async (req, res) => {
             });
         }
 
-        await prisma.category.delete({
-            where: { id }
-        });
+        await prisma.category.delete({ where: { id } });
 
         return res.status(200).json({
             message: "Categorie succesvol verwijderd."
         });
-
     } catch (error) {
         console.error("Fout bij verwijderen categorie:", error);
-
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het verwijderen van de categorie."
         });
     }
 });
 
- // Categorie aanpassen
+// Categorie aanpassen
 app.put("/api/categories/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
         const { name } = req.body;
 
-        // ID controleren
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({
                 message: "Ongeldig categorie-ID."
             });
         }
 
-        // Naam controleren
         if (typeof name !== "string" || name.trim() === "") {
             return res.status(400).json({
                 message: "De categorienaam is verplicht."
             });
         }
 
-        // Controleren of de categorie bestaat
         const existingCategory = await prisma.category.findUnique({
             where: { id }
         });
@@ -144,29 +125,20 @@ app.put("/api/categories/:id", async (req, res) => {
             });
         }
 
-        // Categorie aanpassen
         const updatedCategory = await prisma.category.update({
             where: { id },
-            data: {
-                name: name.trim()
-            }
+            data: { name: name.trim() }
         });
 
         return res.status(200).json(updatedCategory);
-
     } catch (error) {
-        // Dubbele categorienaam voorkomen
-        if (
-            error.code === "P2002" ||
-            error.message?.includes("Unique constraint failed")
-        ) {
+        if (error.code === "P2002") {
             return res.status(409).json({
                 message: "Deze categorie bestaat al."
             });
         }
 
         console.error("Fout bij aanpassen categorie:", error);
-
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het aanpassen van de categorie."
         });
@@ -177,27 +149,23 @@ app.put("/api/categories/:id", async (req, res) => {
 app.get("/api/recipes", async (req, res) => {
     try {
         const recipes = await prisma.recipe.findMany({
-            include: {
-                category: true
-            }
+            include: { category: true }
         });
 
         return res.status(200).json(recipes);
-
     } catch (error) {
         console.error("Fout bij ophalen recepten:", error);
-
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het ophalen van recepten."
         });
     }
 });
+
 // Gebruiker registreren
 app.post("/api/auth/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        // Gegevens controleren
         if (
             typeof name !== "string" ||
             typeof email !== "string" ||
@@ -211,11 +179,8 @@ app.post("/api/auth/register", async (req, res) => {
             });
         }
 
-        // E-mailadres controleren
         const existingUser = await prisma.user.findUnique({
-            where: {
-                email: email.trim().toLowerCase()
-            }
+            where: { email: email.trim().toLowerCase() }
         });
 
         if (existingUser) {
@@ -224,10 +189,8 @@ app.post("/api/auth/register", async (req, res) => {
             });
         }
 
-        // Wachtwoord hashen
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Gebruiker opslaan
         const user = await prisma.user.create({
             data: {
                 name: name.trim(),
@@ -244,12 +207,77 @@ app.post("/api/auth/register", async (req, res) => {
                 email: user.email
             }
         });
-
     } catch (error) {
         console.error("Fout bij registreren:", error);
-
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het registreren."
+        });
+    }
+});
+
+// Gebruiker inloggen
+app.post("/api/auth/login", async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            email.trim() === "" ||
+            password === ""
+        ) {
+            return res.status(400).json({
+                message: "Vul je e-mailadres en wachtwoord in."
+            });
+        }
+
+        const user = await prisma.user.findUnique({
+            where: { email: email.trim().toLowerCase() }
+        });
+
+        if (!user) {
+            return res.status(401).json({
+                message: "Ongeldig e-mailadres of wachtwoord."
+            });
+        }
+
+        const passwordIsValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!passwordIsValid) {
+            return res.status(401).json({
+                message: "Ongeldig e-mailadres of wachtwoord."
+            });
+        }
+
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET ontbreekt in de omgevingsvariabelen.");
+            return res.status(500).json({
+                message: "De server is niet correct geconfigureerd."
+            });
+        }
+
+        const token = jwt.sign(
+            { userId: user.id },
+            process.env.JWT_SECRET,
+            { expiresIn: "1h" }
+        );
+
+        return res.status(200).json({
+            message: "Succesvol ingelogd.",
+            token: token,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email
+            }
+        });
+    } catch (error) {
+        console.error("Fout bij inloggen:", error);
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het inloggen."
         });
     }
 });
