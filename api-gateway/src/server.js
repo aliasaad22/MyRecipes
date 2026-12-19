@@ -285,6 +285,49 @@ app.put("/api/recipes/:id", authMiddleware, async (req, res) => {
         });
     }
 });
+// Recept verwijderen (alleen door de eigenaar)
+app.delete("/api/recipes/:id", authMiddleware, async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig recept-ID."
+            });
+        }
+
+        const recipe = await prisma.recipe.findUnique({
+            where: { id: id }
+        });
+
+        if (!recipe) {
+            return res.status(404).json({
+                message: "Recept niet gevonden."
+            });
+        }
+
+        if (recipe.userId !== req.userId) {
+            return res.status(403).json({
+                message: "Je mag alleen je eigen recepten verwijderen."
+            });
+        }
+
+        await prisma.recipe.delete({
+            where: { id: id }
+        });
+
+        return res.status(200).json({
+            message: "Recept succesvol verwijderd."
+        });
+
+    } catch (error) {
+        console.error("Fout bij verwijderen recept:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het verwijderen van het recept."
+        });
+    }
+});
 // Eén recept ophalen
 app.get("/api/recipes/:id", async (req, res) => {
     try {
