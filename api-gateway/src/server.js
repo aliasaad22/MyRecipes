@@ -73,6 +73,45 @@ app.post("/api/categories", async (req, res) => {
     }
 });
 
+ // Categorie verwijderen
+app.delete("/api/categories/:id", async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig categorie-ID."
+            });
+        }
+
+        const category = await prisma.category.findUnique({
+            where: { id }
+        });
+
+        if (!category) {
+            return res.status(404).json({
+                message: "Categorie niet gevonden."
+            });
+        }
+
+        await prisma.category.delete({
+            where: { id }
+        });
+
+        return res.status(200).json({
+            message: "Categorie succesvol verwijderd."
+        });
+
+    } catch (error) {
+        console.error("Fout bij verwijderen categorie:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het verwijderen van de categorie."
+        });
+    }
+});
+
+
 // Server starten
 app.listen(PORT, () => {
     console.log(`MyRecipes API Gateway draait op http://localhost:${PORT}`);
