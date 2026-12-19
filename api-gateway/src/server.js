@@ -1,4 +1,6 @@
 
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 require("dotenv").config();
 
 const express = require("express");
@@ -187,6 +189,67 @@ app.get("/api/recipes", async (req, res) => {
 
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het ophalen van recepten."
+        });
+    }
+});
+// Gebruiker registreren
+app.post("/api/auth/register", async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
+
+        // Gegevens controleren
+        if (
+            typeof name !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            name.trim() === "" ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+            password.length < 8
+        ) {
+            return res.status(400).json({
+                message: "Vul een geldige naam en e-mailadres in. Het wachtwoord moet minstens 8 tekens bevatten."
+            });
+        }
+
+        // E-mailadres controleren
+        const existingUser = await prisma.user.findUnique({
+            where: {
+                email: email.trim().toLowerCase()
+            }
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                message: "Dit e-mailadres is al geregistreerd."
+            });
+        }
+
+        // Wachtwoord hashen
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // Gebruiker opslaan
+        const user = await prisma.user.create({
+            data: {
+                name: name.trim(),
+                email: email.trim().toLowerCase(),
+                password: hashedPassword
+            }
+        });
+
+        return res.status(201).json({
+            message: "Gebruiker succesvol geregistreerd.",
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Fout bij registreren:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het registreren."
         });
     }
 });
