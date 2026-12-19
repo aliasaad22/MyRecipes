@@ -285,6 +285,126 @@ app.put("/api/recipes/:id", authMiddleware, async (req, res) => {
         });
     }
 });
+// Favorieten ophalen (alleen voor ingelogde gebruikers)
+app.get("/api/favorites", authMiddleware, async (req, res) => {
+    try {
+        const favorites = await prisma.favorite.findMany({
+            where: {
+                userId: req.userId
+            },
+            include: {
+                recipe: {
+                    include: {
+                        category: true
+                    }
+                }
+            }
+        });
+
+        return res.status(200).json(favorites);
+
+    } catch (error) {
+        console.error("Fout bij ophalen favorieten:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het ophalen van favorieten."
+        });
+    }
+});
+// Favoriet verwijderen
+app.delete("/api/favorites/:recipeId", authMiddleware, async (req, res) => {
+    try {
+        const recipeId = Number(req.params.recipeId);
+
+        if (!Number.isInteger(recipeId) || recipeId <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig recept-ID."
+            });
+        }
+
+        const favorite = await prisma.favorite.findUnique({
+            where: {
+                userId_recipeId: {
+                    userId: req.userId,
+                    recipeId: recipeId
+                }
+            }
+        });
+
+        if (!favorite) {
+            return res.status(404).json({
+                message: "Favoriet niet gevonden."
+            });
+        }
+
+        await prisma.favorite.delete({
+            where: {
+                userId_recipeId: {
+                    userId: req.userId,
+                    recipeId: recipeId
+                }
+            }
+        });
+
+        return res.status(200).json({
+            message: "Favoriet succesvol verwijderd."
+        });
+
+    } catch (error) {
+        console.error("Fout bij verwijderen favoriet:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het verwijderen van de favoriet."
+        });
+    }
+});
+// Favoriet toevoegen
+app.post("/api/favorites/:recipeId", authMiddleware, async (req, res) => {
+    try {
+        const recipeId = Number(req.params.recipeId);
+
+        if (!Number.isInteger(recipeId) || recipeId <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig recept-ID."
+            });
+        }
+
+        const recipe = await prisma.recipe.findUnique({
+            where: { id: recipeId }
+        });
+
+        if (!recipe) {
+            return res.status(404).json({
+                message: "Recept niet gevonden."
+            });
+        }
+
+        const favorite = await prisma.favorite.create({
+            data: {
+                userId: req.userId,
+                recipeId: recipeId
+            }
+        });
+
+        return res.status(201).json({
+            message: "Recept toegevoegd aan favorieten.",
+            favorite
+        });
+
+    } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({
+                message: "Dit recept staat al in je favorieten."
+            });
+        }
+
+        console.error(error);
+
+        return res.status(500).json({
+            message: "Er is iets misgegaan."
+        });
+    }
+});
 // Recept verwijderen (alleen door de eigenaar)
 app.delete("/api/recipes/:id", authMiddleware, async (req, res) => {
     try {
