@@ -210,7 +210,40 @@ app.post("/api/recipes", authMiddleware, async (req, res) => {
     }
 });
 
+// Eén recept ophalen
+app.get("/api/recipes/:id", async (req, res) => {
+    try {
+        const id = Number(req.params.id);
 
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig recept-ID."
+            });
+        }
+
+        const recipe = await prisma.recipe.findUnique({
+            where: { id: id },
+            include: {
+                category: true
+            }
+        });
+
+        if (!recipe) {
+            return res.status(404).json({
+                message: "Recept niet gevonden."
+            });
+        }
+
+        return res.status(200).json(recipe);
+
+    } catch (error) {
+        console.error("Fout bij ophalen recept:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het ophalen van het recept."
+        });
+    }
+});
 // Alle recepten ophalen
 app.get("/api/recipes", async (req, res) => {
     try {
