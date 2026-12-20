@@ -1,6 +1,6 @@
 const express = require("express");
 const prisma = require("../data/prisma");
-
+const { getChannel } = require("../events/rabbitmq");
 const router = express.Router();
 
 // Alle ingrediënten ophalen
@@ -41,10 +41,25 @@ router.post("/", async (req, res) => {
             }
         });
 
-        res.status(201).json({
-            message: "Ingrediënt succesvol toegevoegd!",
-            ingredient
-        });
+        // Event versturen via RabbitMQ
+            const channel = getChannel();
+
+            channel.publish(
+                "myrecipes_events",
+                "ingredient.created",
+                Buffer.from(JSON.stringify({
+                    event: "ingredient.created",
+                    data: ingredient,
+                    createdAt: new Date().toISOString()
+                }))
+            );
+
+            console.log("Event ingredient.created verstuurd!");
+
+            res.status(201).json({
+                message: "Ingrediënt succesvol toegevoegd!",
+                ingredient
+            });
 
     } catch (error) {
         if (error.code === "P2002") {

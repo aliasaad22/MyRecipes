@@ -1,6 +1,7 @@
 const express = require("express");
 const prisma = require("./data/prisma");
 const ingredientsRouter = require("./api/ingredients");
+const { connectRabbitMQ } = require("./events/rabbitmq");
 
 const app = express();
 const PORT = 3001;
@@ -37,6 +38,18 @@ app.get("/api/ingredients/test-db", async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Ingredients Service draait op http://localhost:${PORT}`);
-});
+async function startServer() {
+    try {
+        await connectRabbitMQ();
+
+        app.listen(PORT, () => {
+            console.log(`Ingredients Service draait op http://localhost:${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Ingredients Service kon niet starten:", error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
