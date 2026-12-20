@@ -1,0 +1,159 @@
+const express = require("express");
+const prisma = require("../data/prisma");
+
+const router = express.Router();
+
+// Alle ingrediënten ophalen
+router.get("/", async (req, res) => {
+    try {
+        const ingredients = await prisma.ingredient.findMany({
+            orderBy: {
+                name: "asc"
+            }
+        });
+
+        res.status(200).json(ingredients);
+
+    } catch (error) {
+        console.error("Fout bij ophalen ingrediënten:", error);
+
+        res.status(500).json({
+            message: "Ingrediënten ophalen mislukt."
+        });
+    }
+});
+// Nieuw ingrediënt toevoegen
+router.post("/", async (req, res) => {
+    try {
+        const { name, unit } = req.body;
+
+        // Validatie
+        if (!name || !unit) {
+            return res.status(400).json({
+                message: "Naam en eenheid zijn verplicht."
+            });
+        }
+
+        const ingredient = await prisma.ingredient.create({
+            data: {
+                name: name.trim(),
+                unit: unit.trim()
+            }
+        });
+
+        res.status(201).json({
+            message: "Ingrediënt succesvol toegevoegd!",
+            ingredient
+        });
+
+    } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({
+                message: "Dit ingrediënt bestaat al."
+            });
+        }
+
+        console.error("Fout bij toevoegen ingrediënt:", error);
+
+        res.status(500).json({
+            message: "Ingrediënt toevoegen mislukt."
+        });
+    }
+});
+// Ingrediënt aanpassen
+router.put("/:id", async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const { name, unit } = req.body;
+
+        // ID controleren
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig ingrediënt-ID."
+            });
+        }
+
+        // Validatie
+        if (!name || !unit || !name.trim() || !unit.trim()) {
+            return res.status(400).json({
+                message: "Naam en eenheid zijn verplicht."
+            });
+        }
+
+        const existingIngredient = await prisma.ingredient.findUnique({
+            where: { id }
+        });
+
+        if (!existingIngredient) {
+            return res.status(404).json({
+                message: "Ingrediënt niet gevonden."
+            });
+        }
+
+        const ingredient = await prisma.ingredient.update({
+            where: { id },
+            data: {
+                name: name.trim(),
+                unit: unit.trim()
+            }
+        });
+
+        res.status(200).json({
+            message: "Ingrediënt succesvol aangepast!",
+            ingredient
+        });
+
+    } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({
+                message: "Deze ingrediëntnaam bestaat al."
+            });
+        }
+
+        console.error("Fout bij aanpassen ingrediënt:", error);
+
+        res.status(500).json({
+            message: "Ingrediënt aanpassen mislukt."
+        });
+    }
+});
+// Ingrediënt verwijderen
+router.delete("/:id", async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        // ID controleren
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Ongeldig ingrediënt-ID."
+            });
+        }
+
+        const existingIngredient = await prisma.ingredient.findUnique({
+            where: { id }
+        });
+
+        if (!existingIngredient) {
+            return res.status(404).json({
+                message: "Ingrediënt niet gevonden."
+            });
+        }
+
+        await prisma.ingredient.delete({
+            where: { id }
+        });
+
+        res.status(200).json({
+            message: "Ingrediënt succesvol verwijderd!"
+        });
+
+    } catch (error) {
+        console.error("Fout bij verwijderen ingrediënt:", error);
+
+        res.status(500).json({
+            message: "Ingrediënt verwijderen mislukt."
+        });
+    }
+});
+
+module.exports = router;

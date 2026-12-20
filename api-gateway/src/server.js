@@ -9,9 +9,82 @@ const prisma = require("./data/prisma");
 
 const app = express();
 const PORT = 3000;
+const INGREDIENTS_SERVICE_URL = "http://localhost:3001";
 
 // Middleware
 app.use(express.json());
+// Ingredients Service - alle ingrediënten ophalen
+app.get("/api/ingredients", async (req, res) => {
+    try {
+        const response = await fetch(
+            `${INGREDIENTS_SERVICE_URL}/api/ingredients`
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json(data);
+
+    } catch (error) {
+        console.error("Fout bij ophalen ingrediënten via API Gateway:", error);
+
+        return res.status(503).json({
+            message: "Ingredients Service is momenteel niet beschikbaar."
+        });
+    }
+});
+
+// Ingredients Service - nieuw ingrediënt toevoegen
+app.post("/api/ingredients", async (req, res) => {
+    try {
+        const response = await fetch(
+            `${INGREDIENTS_SERVICE_URL}/api/ingredients`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(req.body)
+            }
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json(data);
+
+    } catch (error) {
+        console.error("Fout bij toevoegen ingrediënt via API Gateway:", error);
+
+        return res.status(503).json({
+            message: "Ingredients Service is momenteel niet beschikbaar."
+        });
+    }
+});
+// Ingredients Service - ingrediënt aanpassen
+app.put("/api/ingredients/:id", async (req, res) => {
+    try {
+        const response = await fetch(
+            `${INGREDIENTS_SERVICE_URL}/api/ingredients/${req.params.id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(req.body)
+            }
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json(data);
+
+    } catch (error) {
+        console.error("Fout bij aanpassen ingrediënt via API Gateway:", error);
+
+        return res.status(503).json({
+            message: "Ingredients Service is momenteel niet beschikbaar."
+        });
+    }
+});
 
 // Health-check
 app.get("/api/health", (req, res) => {
@@ -615,6 +688,28 @@ app.post("/api/auth/login", async (req, res) => {
         console.error("Fout bij inloggen:", error);
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het inloggen."
+        });
+    }
+});
+// Ingredients Service - ingrediënt verwijderen
+app.delete("/api/ingredients/:id", async (req, res) => {
+    try {
+        const response = await fetch(
+            `${INGREDIENTS_SERVICE_URL}/api/ingredients/${req.params.id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json(data);
+
+    } catch (error) {
+        console.error("Fout bij verwijderen ingrediënt via API Gateway:", error);
+
+        return res.status(503).json({
+            message: "Ingredients Service is momenteel niet beschikbaar."
         });
     }
 });
