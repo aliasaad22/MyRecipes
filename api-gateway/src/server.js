@@ -2,7 +2,7 @@ require("dotenv").config();
 const authMiddleware = require("./middleware/authMiddleware");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-
+const { connectRabbitMQ } = require("./events/rabbitmq");
 
 const express = require("express");
 const prisma = require("./data/prisma");
@@ -715,6 +715,18 @@ app.delete("/api/ingredients/:id", async (req, res) => {
 });
 
 // Server starten
-app.listen(PORT, () => {
-    console.log(`MyRecipes API Gateway draait op http://localhost:${PORT}`);
-});
+async function startServer() {
+    try {
+        await connectRabbitMQ();
+
+        app.listen(PORT, () => {
+            console.log(`MyRecipes API Gateway draait op http://localhost:${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("API Gateway kon niet starten:", error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
