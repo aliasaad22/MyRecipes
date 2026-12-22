@@ -10,6 +10,7 @@ const prisma = require("./data/prisma");
 const app = express();
 const PORT = 3000;
 const INGREDIENTS_SERVICE_URL = "http://localhost:3001";
+const RECIPE_EXPORT_SERVICE_URL = "http://localhost:3002";
 
 // Middleware
 app.use(express.json());
@@ -85,7 +86,45 @@ app.put("/api/ingredients/:id", async (req, res) => {
         });
     }
 });
+// Recepten exporteren via Recipe Export Service
+app.post("/api/export", authMiddleware, async (req, res) => {
+    try {
+        if (!Array.isArray(req.body.recipes)) {
+            return res.status(400).json({
+                message: "De recepten moeten als een array worden aangeleverd."
+            });
+        }
 
+        if (!process.env.RECIPE_EXPORT_API_KEY) {
+            return res.status(500).json({
+                message: "De exportservice is niet correct geconfigureerd."
+            });
+        }
+
+        const response = await fetch(
+            `${RECIPE_EXPORT_SERVICE_URL}/api/export`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-API-Key": process.env.RECIPE_EXPORT_API_KEY
+                },
+                body: JSON.stringify(req.body)
+            }
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json(data);
+
+    } catch (error) {
+        console.error("Fout bij exporteren van recepten:", error);
+
+        return res.status(503).json({
+            message: "Recipe Export Service is momenteel niet beschikbaar."
+        });
+    }
+});
 // Health-check
 app.get("/api/health", (req, res) => {
     res.status(200).json({
