@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MyRecipes - ontdek en beheer je favoriete recepten.">
+
+    <title>MyRecipes</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <a href="#" class="logo">MyRecipes</a>
+
+            <nav class="navigation">
+                <a href="#recipes">Recepten</a>
+                <a href="#api-info">API-documentatie</a>
+                <button id="logout-button" class="button button-secondary hidden">
+                    Uitloggen
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Meldingen -->
+        <div id="message" class="message hidden" role="alert"></div>
+
+        <!-- Authenticatie -->
+        <section id="auth-section" class="auth-section">
+
+            <div class="auth-card">
+                <h1>Welkom bij MyRecipes</h1>
+                <p>Log in om je eigen recepten te beheren.</p>
+
+                <!-- Login -->
+                <form id="login-form">
+                    <h2>Inloggen</h2>
+
+                    <div class="form-group">
+                        <label for="login-email">E-mailadres</label>
+                        <input
+                            type="email"
+                            id="login-email"
+                            name="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Wachtwoord</label>
+                        <input
+                            type="password"
+                            id="login-password"
+                            name="password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="button button-primary">
+                        Inloggen
+                    </button>
+                </form>
+
+                <div class="auth-divider"></div>
+
+                <!-- Registratie -->
+                <form id="register-form">
+                    <h2>Account aanmaken</h2>
+
+                    <div class="form-group">
+                        <label for="register-name">Naam</label>
+                        <input
+                            type="text"
+                            id="register-name"
+                            name="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-email">E-mailadres</label>
+                        <input
+                            type="email"
+                            id="register-email"
+                            name="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password">Wachtwoord</label>
+                        <input
+                            type="password"
+                            id="register-password"
+                            name="password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="button button-secondary">
+                        Registreren
+                    </button>
+                </form>
+            </div>
+
+        </section>
+
+        <!-- Dashboard -->
+        <section id="dashboard-section" class="hidden">
+
+            <div class="welcome-section">
+                <h1>Ontdek heerlijke recepten</h1>
+                <p id="welcome-message">
+                    Welkom bij MyRecipes!
+                </p>
+            </div>
+
+            <!-- Recept toevoegen -->
+            <section class="content-section">
+                <h2>Nieuw recept toevoegen</h2>
+
+                <form id="recipe-form">
+
+                    <div class="form-group">
+                        <label for="recipe-title">Titel</label>
+                        <input
+                            type="text"
+                            id="recipe-title"
+                            name="title"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipe-description">Beschrijving</label>
+                        <textarea
+                            id="recipe-description"
+                            name="description"
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipe-category">Categorie</label>
+                        <select
+                            id="recipe-category"
+                            name="categoryId"
+                            required
+                        >
+                            <option value="">Selecteer een categorie</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="button button-primary">
+                        Recept toevoegen
+                    </button>
+
+                </form>
+            </section>
+
+            <!-- Receptenoverzicht -->
+            <section id="recipes" class="content-section">
+                <div class="section-heading">
+                    <h2>Alle recepten</h2>
+
+                    <button id="refresh-recipes" class="button button-secondary">
+                        Vernieuwen
+                    </button>
+                </div>
+
+                <div id="recipes-list" class="recipes-grid">
+                    <p>Recepten worden geladen...</p>
+                </div>
+            </section>
+
+            <!-- Favorieten -->
+            <section class="content-section">
+                <h2>Mijn favorieten</h2>
+
+                <div id="favorites-list" class="recipes-grid">
+                    <p>Log in om je favorieten te bekijken.</p>
+                </div>
+            </section>
+
+            <!-- Export -->
+            <section class="content-section">
+                <h2>Recepten exporteren</h2>
+                <p>Exporteer je recepten via de exportservice.</p>
+
+                <button id="export-button" class="button button-primary">
+                    Recepten exporteren
+                </button>
+
+                <pre id="export-result" class="export-result hidden"></pre>
+            </section>
+
+        </section>
+
+        <!-- API-documentatie -->
+        <section id="api-info" class="content-section api-info">
+            <h2>API-documentatie</h2>
+
+            <p>
+                MyRecipes gebruikt verschillende API-endpoints om gegevens
+                op te halen en te beheren.
+            </p>
+
+            <ul>
+                <li><strong>POST</strong> /api/auth/login — Inloggen</li>
+                <li><strong>POST</strong> /api/auth/register — Registreren</li>
+                <li><strong>GET</strong> /api/recipes — Recepten ophalen</li>
+                <li><strong>POST</strong> /api/recipes — Recept toevoegen</li>
+                <li><strong>PUT</strong> /api/recipes/:id — Recept aanpassen</li>
+                <li><strong>DELETE</strong> /api/recipes/:id — Recept verwijderen</li>
+                <li><strong>GET</strong> /api/categories — Categorieën ophalen</li>
+                <li><strong>GET</strong> /api/ingredients — Ingrediënten ophalen</li>
+                <li><strong>GET</strong> /api/favorites — Favorieten ophalen</li>
+                <li><strong>POST</strong> /api/export — Recepten exporteren</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 MyRecipes. Alle rechten voorbehouden.</p>
+    </footer>
+
+</body>
+</html>
