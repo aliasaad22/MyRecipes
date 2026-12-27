@@ -6,6 +6,7 @@ const { connectRabbitMQ } = require("./events/rabbitmq");
 
 const express = require("express");
 const prisma = require("./data/prisma");
+const path = require("path");
 
 const app = express();
 const PORT = 3000;
@@ -14,6 +15,7 @@ const RECIPE_EXPORT_SERVICE_URL = "http://localhost:3002";
 
 // Middleware
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "../../frontend")));
 // Ingredients Service - alle ingrediënten ophalen
 app.get("/api/ingredients", async (req, res) => {
     try {
