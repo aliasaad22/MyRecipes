@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Technische API-documentatie van MyRecipes.">
+
+    <title>API-documentatie - MyRecipes</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">MyRecipes</a>
+
+            <nav class="navigation">
+                <a href="index.html">Terug naar MyRecipes</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Introductie -->
+        <section class="content-section">
+            <h1>API-documentatie</h1>
+            <p>Technische documentatie voor ontwikkelaars.</p>
+        </section>
+
+        <!-- Overzicht -->
+        <section class="content-section">
+            <h2>Overzicht</h2>
+
+            <p>
+                MyRecipes gebruikt drie servers:
+                een API Gateway, een Ingredients Service
+                en een Recipe Export Service.
+            </p>
+
+            <p>
+                De API Gateway is beschikbaar op poort 3000.
+                De Ingredients Service gebruikt poort 3001
+                en de Recipe Export Service gebruikt poort 3002.
+            </p>
+        </section>
+
+        <!-- Authenticatie -->
+        <section class="content-section">
+            <h2>Authenticatie</h2>
+
+            <ul>
+                <li><strong>POST</strong> /api/auth/register — Een account aanmaken.</li>
+                <li><strong>POST</strong> /api/auth/login — Inloggen en een JWT-token ontvangen.</li>
+                <li><strong>GET</strong> /api/auth/profile — Beveiligde profieltest.</li>
+            </ul>
+        </section>
+
+        <!-- Recepten -->
+        <section class="content-section">
+            <h2>Recepten</h2>
+
+            <ul>
+                <li><strong>GET</strong> /api/recipes — Alle recepten ophalen.</li>
+                <li><strong>GET</strong> /api/recipes/:id — Eén recept ophalen.</li>
+                <li><strong>POST</strong> /api/recipes — Een recept toevoegen.</li>
+                <li><strong>PUT</strong> /api/recipes/:id — Een eigen recept aanpassen.</li>
+                <li><strong>DELETE</strong> /api/recipes/:id — Een eigen recept verwijderen.</li>
+            </ul>
+        </section>
+
+        <!-- Categorieën -->
+        <section class="content-section">
+            <h2>Categorieën</h2>
+
+            <ul>
+                <li><strong>GET</strong> /api/categories — Alle categorieën ophalen.</li>
+                <li><strong>POST</strong> /api/categories — Een categorie toevoegen.</li>
+                <li><strong>PUT</strong> /api/categories/:id — Een categorie aanpassen.</li>
+                <li><strong>DELETE</strong> /api/categories/:id — Een categorie verwijderen.</li>
+            </ul>
+        </section>
+
+        <!-- Ingrediënten -->
+        <section class="content-section">
+            <h2>Ingrediënten</h2>
+
+            <ul>
+                <li><strong>GET</strong> /api/ingredients — Alle ingrediënten ophalen.</li>
+                <li><strong>POST</strong> /api/ingredients — Een ingrediënt toevoegen.</li>
+                <li><strong>PUT</strong> /api/ingredients/:id — Een ingrediënt aanpassen.</li>
+                <li><strong>DELETE</strong> /api/ingredients/:id — Een ingrediënt verwijderen.</li>
+            </ul>
+        </section>
+
+        <!-- Favorieten -->
+        <section class="content-section">
+            <h2>Favorieten</h2>
+
+            <ul>
+                <li><strong>GET</strong> /api/favorites — Mijn favorieten ophalen.</li>
+                <li><strong>POST</strong> /api/favorites/:recipeId — Een recept als favoriet toevoegen.</li>
+                <li><strong>DELETE</strong> /api/favorites/:recipeId — Een favoriet verwijderen.</li>
+            </ul>
+        </section>
+
+        <!-- Export -->
+        <section class="content-section">
+            <h2>Export</h2>
+
+            <ul>
+                <li><strong>POST</strong> /api/export — Recepten exporteren via de Recipe Export Service.</li>
+            </ul>
+        </section>
+
+        <!-- Health-checks -->
+        <section class="content-section">
+            <h2>Health-checks</h2>
+
+            <p>Met deze endpoints kan gecontroleerd worden of de servers actief zijn.</p>
+
+            <ul>
+                <li>
+                    <strong>GET</strong> http://localhost:3000/api/health
+                    — API Gateway controleren.
+                </li>
+
+                <li>
+                    <strong>GET</strong> http://localhost:3001/api/health
+                    — Ingredients Service controleren.
+                </li>
+
+                <li>
+                    <strong>GET</strong> http://localhost:3002/api/health
+                    — Recipe Export Service controleren.
+                </li>
+            </ul>
+        </section>
+
+        <!-- Beveiliging -->
+        <section class="content-section">
+            <h2>Beveiliging</h2>
+
+            <p>
+                De beveiligde endpoints gebruiken JWT-authenticatie.
+                Een gebruiker kan alleen zijn eigen recepten aanpassen
+                of verwijderen.
+            </p>
+
+            <p>
+                De Recipe Export Service gebruikt daarnaast een API-key
+                voor interne communicatie tussen de services.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 MyRecipes. Alle rechten voorbehouden.</p>
+    </footer>
+
+</body>
+</html>

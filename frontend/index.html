@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -12,13 +13,15 @@
 </head>
 <body>
 
+    <!-- Header -->
     <header class="header">
         <div class="container">
             <a href="#" class="logo">MyRecipes</a>
 
             <nav class="navigation">
                 <a href="#recipes">Recepten</a>
-                <a href="#api-info">API-documentatie</a>
+                <a href="api-docs.html">API-documentatie</a>
+
                 <button id="logout-button" class="button button-secondary hidden">
                     Uitloggen
                 </button>
@@ -36,78 +39,95 @@
 
             <div class="auth-card">
                 <h1>Welkom bij MyRecipes</h1>
-                <p>Log in om je eigen recepten te beheren.</p>
-
-                <!-- Login -->
-                <form id="login-form">
-                    <h2>Inloggen</h2>
-
-                    <div class="form-group">
-                        <label for="login-email">E-mailadres</label>
-                        <input
-                            type="email"
-                            id="login-email"
-                            name="email"
-                            required
-                        >
-                    </div>
-
-                    <div class="form-group">
-                        <label for="login-password">Wachtwoord</label>
-                        <input
-                            type="password"
-                            id="login-password"
-                            name="password"
-                            required
-                        >
-                    </div>
-
-                    <button type="submit" class="button button-primary">
-                        Inloggen
-                    </button>
-                </form>
-
-                <div class="auth-divider"></div>
+                <p>Ontdek en beheer je favoriete recepten.</p>
 
                 <!-- Registratie -->
-                <form id="register-form">
-                    <h2>Account aanmaken</h2>
+                <div id="register-section">
+                    <form id="register-form" method="post">
+                        <h2>Account aanmaken</h2>
 
-                    <div class="form-group">
-                        <label for="register-name">Naam</label>
-                        <input
-                            type="text"
-                            id="register-name"
-                            name="name"
-                            required
-                        >
-                    </div>
+                        <div class="form-group">
+                            <label for="register-name">Naam</label>
+                            <input
+                                type="text"
+                                id="register-name"
+                                name="name"
+                                required
+                            >
+                        </div>
 
-                    <div class="form-group">
-                        <label for="register-email">E-mailadres</label>
-                        <input
-                            type="email"
-                            id="register-email"
-                            name="email"
-                            required
-                        >
-                    </div>
+                        <div class="form-group">
+                            <label for="register-email">E-mailadres</label>
+                            <input
+                                type="email"
+                                id="register-email"
+                                name="email"
+                                required
+                            >
+                        </div>
 
-                    <div class="form-group">
-                        <label for="register-password">Wachtwoord</label>
-                        <input
-                            type="password"
-                            id="register-password"
-                            name="password"
-                            minlength="8"
-                            required
-                        >
-                    </div>
+                        <div class="form-group">
+                            <label for="register-password">Wachtwoord</label>
+                            <input
+                                type="password"
+                                id="register-password"
+                                name="password"
+                                minlength="8"
+                                required
+                            >
+                        </div>
 
-                    <button type="submit" class="button button-secondary">
-                        Registreren
-                    </button>
-                </form>
+                        <button type="submit" class="button button-primary">
+                            Registreren
+                        </button>
+                    </form>
+
+                    <p class="auth-switch">
+                        Heb je al een account?
+                        <button type="button" id="show-login" class="text-button">
+                            Inloggen
+                        </button>
+                    </p>
+                </div>
+
+                <!-- Login -->
+                <div id="login-section" class="hidden">
+                    <form id="login-form" method="post">
+                        <h2>Inloggen</h2>
+
+                        <div class="form-group">
+                            <label for="login-email">E-mailadres</label>
+                            <input
+                                type="email"
+                                id="login-email"
+                                name="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password">Wachtwoord</label>
+                            <input
+                                type="password"
+                                id="login-password"
+                                name="password"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="button button-primary">
+                            Inloggen
+                        </button>
+                    </form>
+
+                    <p class="auth-switch">
+                        Nog geen account?
+                        <button type="button" id="show-register" class="text-button">
+                            Registreren
+                        </button>
+                    </p>
+                </div>
+
             </div>
 
         </section>
@@ -115,6 +135,7 @@
         <!-- Dashboard -->
         <section id="dashboard-section" class="hidden">
 
+            <!-- Welkomstbericht -->
             <div class="welcome-section">
                 <h1>Ontdek heerlijke recepten</h1>
                 <p id="welcome-message">
@@ -167,6 +188,7 @@
 
             <!-- Receptenoverzicht -->
             <section id="recipes" class="content-section">
+
                 <div class="section-heading">
                     <h2>Alle recepten</h2>
 
@@ -178,6 +200,7 @@
                 <div id="recipes-list" class="recipes-grid">
                     <p>Recepten worden geladen...</p>
                 </div>
+
             </section>
 
             <!-- Favorieten -->
@@ -192,6 +215,7 @@
             <!-- Export -->
             <section class="content-section">
                 <h2>Recepten exporteren</h2>
+
                 <p>Exporteer je recepten via de exportservice.</p>
 
                 <button id="export-button" class="button button-primary">
@@ -203,31 +227,9 @@
 
         </section>
 
-        <!-- API-documentatie -->
-        <section id="api-info" class="content-section api-info">
-            <h2>API-documentatie</h2>
-
-            <p>
-                MyRecipes gebruikt verschillende API-endpoints om gegevens
-                op te halen en te beheren.
-            </p>
-
-            <ul>
-                <li><strong>POST</strong> /api/auth/login — Inloggen</li>
-                <li><strong>POST</strong> /api/auth/register — Registreren</li>
-                <li><strong>GET</strong> /api/recipes — Recepten ophalen</li>
-                <li><strong>POST</strong> /api/recipes — Recept toevoegen</li>
-                <li><strong>PUT</strong> /api/recipes/:id — Recept aanpassen</li>
-                <li><strong>DELETE</strong> /api/recipes/:id — Recept verwijderen</li>
-                <li><strong>GET</strong> /api/categories — Categorieën ophalen</li>
-                <li><strong>GET</strong> /api/ingredients — Ingrediënten ophalen</li>
-                <li><strong>GET</strong> /api/favorites — Favorieten ophalen</li>
-                <li><strong>POST</strong> /api/export — Recepten exporteren</li>
-            </ul>
-        </section>
-
     </main>
 
+    <!-- Footer -->
     <footer class="footer">
         <p>&copy; 2026 MyRecipes. Alle rechten voorbehouden.</p>
     </footer>
