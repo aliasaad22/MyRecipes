@@ -770,4 +770,10 @@ async function startServer() {
     }
 }
 
-startServer();
+// Server automatisch starten wanneer dit bestand rechtstreeks wordt uitgevoerd
+if (require.main === module) {
+    startServer();
+}
+
+// Express-app beschikbaar maken voor integration tests
+module.exports = app;

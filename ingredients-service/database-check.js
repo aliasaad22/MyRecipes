@@ -1,5 +1,5 @@
 
-const prisma = require("./data/prisma");
+const prisma = require("./src/data/prisma");
 
 async function testDatabase() {
     try {

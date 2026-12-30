@@ -1,3 +1,4 @@
+
 {
   "name": "api-gateway",
   "version": "1.0.0",
@@ -5,7 +6,7 @@
   "main": "src/server.js",
   "scripts": {
     "run": "node src/server.js",
-    "test": "echo \"Tests worden binnenkort toegevoegd\""
+    "test": "node --test"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
