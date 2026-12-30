@@ -21,6 +21,8 @@ const recipesList = document.getElementById("recipes-list");
 const favoritesList = document.getElementById("favorites-list");
 const refreshRecipesButton = document.getElementById("refresh-recipes");
 const categorySelect = document.getElementById("recipe-category");
+// ID van de ingelogde gebruiker
+let currentUserId = null;
 
 // Bericht tonen
 function showMessage(text, success) {
@@ -69,15 +71,15 @@ registerForm.addEventListener("submit", async (event) => {
             return;
         }
 
-        registerForm.reset();
+        // Gegevens overnemen naar het loginformulier
+        document.getElementById("login-email").value = email;
+        document.getElementById("login-password").value = password;
 
-        registerSection.classList.add("hidden");
-        loginSection.classList.remove("hidden");
+// Registratieformulier leegmaken
+       registerForm.reset();
 
-        showMessage(
-            "Je account is succesvol aangemaakt! Je kunt nu inloggen.",
-            true
-        );
+// Automatisch inloggen
+loginForm.requestSubmit();
 
     } catch (error) {
         console.error("Registratiefout:", error);
@@ -112,6 +114,7 @@ loginForm.addEventListener("submit", async (event) => {
         }
 
         localStorage.setItem("token", data.token);
+        currentUserId = data.user.id;
 
         authSection.classList.add("hidden");
         dashboardSection.classList.remove("hidden");
@@ -255,8 +258,172 @@ favoriteButton.addEventListener("click", async () => {
 });
 
 recipeCard.appendChild(favoriteButton);
-recipesList.appendChild(recipeCard);
 
+// Alleen de eigenaar mag het recept verwijderen
+// Alleen de eigenaar mag het recept bewerken
+if (recipe.userId === currentUserId) {
+    const editButton = document.createElement("button");
+    editButton.textContent = "Recept bewerken";
+
+    editButton.addEventListener("click", () => {
+    // Bewerkingformulier maken
+    const editForm = document.createElement("form");
+    editForm.classList.add("edit-recipe-form");
+
+    // Titel invoeren
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.value = recipe.title;
+    titleInput.required = true;
+    titleInput.placeholder = "Titel van het recept";
+
+    // Beschrijving invoeren
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.value = recipe.description || "";
+    descriptionInput.placeholder = "Beschrijving van het recept";
+
+    // Categorie selecteren
+    const editCategorySelect = document.createElement("select");
+    editCategorySelect.required = true;
+
+    Array.from(categorySelect.options).forEach((option) => {
+        if (option.value) {
+            const newOption = document.createElement("option");
+            newOption.value = option.value;
+            newOption.textContent = option.textContent;
+
+            if (Number(option.value) === recipe.categoryId) {
+                newOption.selected = true;
+            }
+
+            editCategorySelect.appendChild(newOption);
+        }
+    });
+
+    // Opslaan-knop
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.textContent = "Wijzigingen opslaan";
+
+    // Annuleren-knop
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Annuleren";
+
+    cancelButton.addEventListener("click", () => {
+        editForm.remove();
+        editButton.classList.remove("hidden");
+    });
+
+    editForm.appendChild(titleInput);
+    editForm.appendChild(descriptionInput);
+    editForm.appendChild(editCategorySelect);
+    editForm.appendChild(saveButton);
+    editForm.appendChild(cancelButton);
+
+    recipeCard.appendChild(editForm);
+    editButton.classList.add("hidden");
+
+    // Wijzigingen opslaan via de API
+    editForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const token = localStorage.getItem("token");
+
+        try {
+            const response = await fetch(`/api/recipes/${recipe.id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    title: titleInput.value.trim(),
+                    description: descriptionInput.value.trim(),
+                    categoryId: Number(editCategorySelect.value)
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showMessage(
+                    data.message || "Recept bewerken mislukt.",
+                    false
+                );
+                return;
+            }
+
+            await loadRecipes();
+            await loadFavorites();
+
+            showMessage("Recept succesvol bijgewerkt!", true);
+
+        } catch (error) {
+            console.error("Fout bij bewerken recept:", error);
+
+            showMessage(
+                "Er is een probleem bij het bewerken van het recept.",
+                false
+            );
+        }
+    });
+});
+
+    recipeCard.appendChild(editButton);
+}
+if (recipe.userId === currentUserId) {
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Recept verwijderen";
+
+    deleteButton.addEventListener("click", async () => {
+        const confirmed = confirm(
+            "Weet je zeker dat je dit recept wilt verwijderen?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        const token = localStorage.getItem("token");
+
+        try {
+            const response = await fetch(`/api/recipes/${recipe.id}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showMessage(
+                    data.message || "Recept verwijderen mislukt.",
+                    false
+                );
+                return;
+            }
+
+            await loadRecipes();
+            await loadFavorites();
+
+            showMessage("Recept succesvol verwijderd!", true);
+
+        } catch (error) {
+            console.error("Fout bij verwijderen recept:", error);
+
+            showMessage(
+                "Er is een probleem bij het verwijderen van het recept.",
+                false
+            );
+        }
+    });
+
+    recipeCard.appendChild(deleteButton);
+}
+
+recipesList.appendChild(recipeCard);
         });
 
     } catch (error) {
