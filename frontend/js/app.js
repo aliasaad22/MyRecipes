@@ -18,6 +18,7 @@ const logoutButton = document.getElementById("logout-button");
 const welcomeMessage = document.getElementById("welcome-message");
 
 const recipesList = document.getElementById("recipes-list");
+const favoritesList = document.getElementById("favorites-list");
 const refreshRecipesButton = document.getElementById("refresh-recipes");
 const categorySelect = document.getElementById("recipe-category");
 
@@ -124,6 +125,7 @@ loginForm.addEventListener("submit", async (event) => {
         // Categorieën en recepten ophalen
         loadCategories();
         loadRecipes();
+        loadFavorites();
 
     } catch (error) {
         console.error("Loginfout:", error);
@@ -209,12 +211,52 @@ async function loadRecipes() {
             const category = document.createElement("p");
             category.textContent =
                 `Categorie: ${recipe.category?.name || "Onbekend"}`;
+    recipeCard.appendChild(title);
+    recipeCard.appendChild(description);
+    recipeCard.appendChild(category);
 
-            recipeCard.appendChild(title);
-            recipeCard.appendChild(description);
-            recipeCard.appendChild(category);
+// Knop om recept aan favorieten toe te voegen
+const favoriteButton = document.createElement("button");
+favoriteButton.textContent = "Toevoegen aan favorieten";
 
-            recipesList.appendChild(recipeCard);
+favoriteButton.addEventListener("click", async () => {
+    const token = localStorage.getItem("token");
+
+    try {
+        const response = await fetch(`/api/favorites/${recipe.id}`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(
+                data.message || "Toevoegen aan favorieten mislukt.",
+                false
+            );
+            return;
+        }
+
+        await loadFavorites();
+
+        showMessage("Recept toegevoegd aan je favorieten!", true);
+
+    } catch (error) {
+        console.error("Fout bij toevoegen favoriet:", error);
+
+        showMessage(
+            "Er is een probleem bij het toevoegen van je favoriet.",
+            false
+        );
+    }
+});
+
+recipeCard.appendChild(favoriteButton);
+recipesList.appendChild(recipeCard);
+
         });
 
     } catch (error) {
@@ -222,6 +264,104 @@ async function loadRecipes() {
 
         recipesList.textContent =
             "Er is een probleem bij het ophalen van de recepten.";
+    }
+}
+// Favoriete recepten ophalen
+async function loadFavorites() {
+    favoritesList.textContent = "Favorieten worden geladen...";
+
+    const token = localStorage.getItem("token");
+
+    try {
+        const response = await fetch("/api/favorites", {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Favorieten konden niet worden opgehaald.");
+        }
+
+        const favorites = await response.json();
+
+        favoritesList.innerHTML = "";
+
+        if (favorites.length === 0) {
+            favoritesList.textContent =
+                "Je hebt nog geen favoriete recepten.";
+            return;
+        }
+
+        favorites.forEach((favorite) => {
+            const recipe = favorite.recipe;
+
+            const recipeCard = document.createElement("article");
+            recipeCard.classList.add("recipe-card");
+
+            const title = document.createElement("h3");
+            title.textContent = recipe.title;
+
+            const description = document.createElement("p");
+            description.textContent =
+                recipe.description || "Geen beschrijving beschikbaar.";
+
+            const category = document.createElement("p");
+            category.textContent =
+                `Categorie: ${recipe.category?.name || "Onbekend"}`;
+
+            recipeCard.appendChild(title);
+recipeCard.appendChild(description);
+recipeCard.appendChild(category);
+
+// Knop om favoriet te verwijderen
+const removeButton = document.createElement("button");
+removeButton.textContent = "Verwijderen uit favorieten";
+
+removeButton.addEventListener("click", async () => {
+    const token = localStorage.getItem("token");
+
+    try {
+        const response = await fetch(`/api/favorites/${recipe.id}`, {
+            method: "DELETE",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(
+                data.message || "Verwijderen uit favorieten mislukt.",
+                false
+            );
+            return;
+        }
+
+        await loadFavorites();
+
+        showMessage("Recept verwijderd uit je favorieten!", true);
+
+    } catch (error) {
+        console.error("Fout bij verwijderen favoriet:", error);
+
+        showMessage(
+            "Er is een probleem bij het verwijderen van je favoriet.",
+            false
+        );
+    }
+});
+
+recipeCard.appendChild(removeButton);
+favoritesList.appendChild(recipeCard);
+        });
+
+    } catch (error) {
+        console.error("Fout bij ophalen favorieten:", error);
+
+        favoritesList.textContent =
+            "Er is een probleem bij het ophalen van je favorieten.";
     }
 }
 
