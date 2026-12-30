@@ -11,10 +11,15 @@ const showRegisterButton = document.getElementById("show-register");
 
 const registerForm = document.getElementById("register-form");
 const loginForm = document.getElementById("login-form");
+const recipeForm = document.getElementById("recipe-form");
 
 const message = document.getElementById("message");
 const logoutButton = document.getElementById("logout-button");
 const welcomeMessage = document.getElementById("welcome-message");
+
+const recipesList = document.getElementById("recipes-list");
+const refreshRecipesButton = document.getElementById("refresh-recipes");
+const categorySelect = document.getElementById("recipe-category");
 
 // Bericht tonen
 function showMessage(text, success) {
@@ -53,11 +58,7 @@ registerForm.addEventListener("submit", async (event) => {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                name,
-                email,
-                password
-            })
+            body: JSON.stringify({ name, email, password })
         });
 
         const data = await response.json();
@@ -72,11 +73,17 @@ registerForm.addEventListener("submit", async (event) => {
         registerSection.classList.add("hidden");
         loginSection.classList.remove("hidden");
 
-        showMessage("Je account is succesvol aangemaakt! Je kunt nu inloggen.", true);
+        showMessage(
+            "Je account is succesvol aangemaakt! Je kunt nu inloggen.",
+            true
+        );
 
     } catch (error) {
         console.error("Registratiefout:", error);
-        showMessage("Er is een probleem met de verbinding. Probeer opnieuw.", false);
+        showMessage(
+            "Er is een probleem met de verbinding. Probeer opnieuw.",
+            false
+        );
     }
 });
 
@@ -93,10 +100,7 @@ loginForm.addEventListener("submit", async (event) => {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                email,
-                password
-            })
+            body: JSON.stringify({ email, password })
         });
 
         const data = await response.json();
@@ -106,10 +110,8 @@ loginForm.addEventListener("submit", async (event) => {
             return;
         }
 
-        // JWT-token bewaren
         localStorage.setItem("token", data.token);
 
-        // Gebruiker tonen als ingelogd
         authSection.classList.add("hidden");
         dashboardSection.classList.remove("hidden");
         logoutButton.classList.remove("hidden");
@@ -119,10 +121,168 @@ loginForm.addEventListener("submit", async (event) => {
         loginForm.reset();
         message.classList.add("hidden");
 
+        // Categorieën en recepten ophalen
+        loadCategories();
+        loadRecipes();
+
     } catch (error) {
         console.error("Loginfout:", error);
-        showMessage("Er is een probleem met de verbinding. Probeer opnieuw.", false);
+        showMessage(
+            "Er is een probleem met de verbinding. Probeer opnieuw.",
+            false
+        );
     }
+});
+
+// Categorieën ophalen
+async function loadCategories() {
+    categorySelect.innerHTML =
+        '<option value="">Categorieën laden...</option>';
+
+    try {
+        const response = await fetch("/api/categories");
+
+        if (!response.ok) {
+            throw new Error("Categorieën konden niet worden opgehaald.");
+        }
+
+        const categories = await response.json();
+
+        categorySelect.innerHTML =
+            '<option value="">Selecteer een categorie</option>';
+
+        if (categories.length === 0) {
+            categorySelect.innerHTML =
+                '<option value="">Geen categorieën beschikbaar</option>';
+            return;
+        }
+
+        categories.forEach((category) => {
+            const option = document.createElement("option");
+
+            option.value = category.id;
+            option.textContent = category.name;
+
+            categorySelect.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Fout bij ophalen categorieën:", error);
+
+        categorySelect.innerHTML =
+            '<option value="">Categorieën konden niet worden geladen</option>';
+    }
+}
+
+// Alle recepten ophalen
+async function loadRecipes() {
+    recipesList.textContent = "Recepten worden geladen...";
+
+    try {
+        const response = await fetch("/api/recipes");
+
+        if (!response.ok) {
+            throw new Error("Recepten konden niet worden opgehaald.");
+        }
+
+        const recipes = await response.json();
+
+        recipesList.innerHTML = "";
+
+        if (recipes.length === 0) {
+            recipesList.textContent =
+                "Er zijn nog geen recepten beschikbaar.";
+            return;
+        }
+
+        recipes.forEach((recipe) => {
+            const recipeCard = document.createElement("article");
+            recipeCard.classList.add("recipe-card");
+
+            const title = document.createElement("h3");
+            title.textContent = recipe.title;
+
+            const description = document.createElement("p");
+            description.textContent =
+                recipe.description || "Geen beschrijving beschikbaar.";
+
+            const category = document.createElement("p");
+            category.textContent =
+                `Categorie: ${recipe.category?.name || "Onbekend"}`;
+
+            recipeCard.appendChild(title);
+            recipeCard.appendChild(description);
+            recipeCard.appendChild(category);
+
+            recipesList.appendChild(recipeCard);
+        });
+
+    } catch (error) {
+        console.error("Fout bij ophalen recepten:", error);
+
+        recipesList.textContent =
+            "Er is een probleem bij het ophalen van de recepten.";
+    }
+}
+
+// Nieuw recept toevoegen
+recipeForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const title = document.getElementById("recipe-title").value.trim();
+    const description =
+        document.getElementById("recipe-description").value.trim();
+    const categoryId = Number(categorySelect.value);
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        showMessage("Je moet eerst inloggen.", false);
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/recipes", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                title,
+                description,
+                categoryId
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(data.message || "Recept toevoegen mislukt.", false);
+            return;
+        }
+
+        // Formulier leegmaken
+        recipeForm.reset();
+
+        // Receptenlijst automatisch vernieuwen
+        await loadRecipes();
+
+        showMessage("Recept succesvol toegevoegd!", true);
+
+    } catch (error) {
+        console.error("Fout bij toevoegen recept:", error);
+
+        showMessage(
+            "Er is een probleem met de verbinding. Probeer opnieuw.",
+            false
+        );
+    }
+});
+
+// Recepten opnieuw ophalen
+refreshRecipesButton.addEventListener("click", () => {
+    loadRecipes();
 });
 
 // Uitloggen
@@ -135,6 +295,8 @@ logoutButton.addEventListener("click", () => {
 
     loginSection.classList.remove("hidden");
     registerSection.classList.add("hidden");
+
+    recipesList.textContent = "Log in om recepten te bekijken.";
 
     showMessage("Je bent uitgelogd.", true);
 });
