@@ -1,0 +1,38 @@
+
+services:
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: myrecipes-api-gateway
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/frontend:ro
+    env_file:
+      - ./api-gateway/.env
+    environment:
+      DB_HOST: host.docker.internal
+      RABBITMQ_URL: amqp://guest:guest@host.docker.internal:5672
+      INGREDIENTS_SERVICE_URL: http://ingredients-service:3001
+      RECIPE_EXPORT_SERVICE_URL: http://recipe-export-service:3002
+
+  ingredients-service:
+    build:
+      context: ./ingredients-service
+    container_name: myrecipes-ingredients-service
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./ingredients-service/.env
+    environment:
+      DB_HOST: host.docker.internal
+      RABBITMQ_URL: amqp://guest:guest@host.docker.internal:5672
+
+  recipe-export-service:
+    build:
+      context: ./recipe-export-service
+    container_name: myrecipes-recipe-export-service
+    ports:
+      - "3002:3002"
+    env_file:
+      - ./recipe-export-service/.env

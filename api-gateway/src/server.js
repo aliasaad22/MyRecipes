@@ -17,7 +17,7 @@ const RECIPE_EXPORT_SERVICE_URL =
     process.env.RECIPE_EXPORT_SERVICE_URL || "http://localhost:3002";
 // Middleware
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "../../frontend")));
+app.use(express.static("/frontend"));
 // Ingredients Service - alle ingrediënten ophalen
 app.get("/api/ingredients", async (req, res) => {
     try {

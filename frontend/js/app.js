@@ -20,7 +20,8 @@ const welcomeMessage = document.getElementById("welcome-message");
 const recipesList = document.getElementById("recipes-list");
 const favoritesList = document.getElementById("favorites-list");
 const refreshRecipesButton = document.getElementById("refresh-recipes");
-const categorySelect = document.getElementById("recipe-category");
+const exportButton = document.getElementById("export-button");
+const exportResult = document.getElementById("export-result");
 // ID van de ingelogde gebruiker
 let currentUserId = null;
 
@@ -587,12 +588,77 @@ recipeForm.addEventListener("submit", async (event) => {
     }
 });
 
-// Recepten opnieuw ophalen
-refreshRecipesButton.addEventListener("click", () => {
-    loadRecipes();
-});
+// Recepten exporteren via de Recipe Export Service
+exportButton.addEventListener("click", async () => {
+    const token = localStorage.getItem("token");
 
-// Uitloggen
+    if (!token) {
+        exportResult.textContent = "Je moet eerst inloggen.";
+        exportResult.classList.remove("hidden");
+        return;
+    }
+
+    exportButton.disabled = true;
+    exportButton.textContent = "Bezig met exporteren...";
+
+    exportResult.textContent = "Je recepten worden geëxporteerd...";
+    exportResult.classList.remove("hidden");
+
+    try {
+        // Alle recepten ophalen
+        const recipesResponse = await fetch("/api/recipes");
+
+        if (!recipesResponse.ok) {
+            throw new Error("Recepten konden niet worden opgehaald.");
+        }
+
+        const allRecipes = await recipesResponse.json();
+
+        // Alleen de recepten van de ingelogde gebruiker selecteren
+        const myRecipes = allRecipes.filter(
+            recipe => recipe.userId === currentUserId
+        );
+
+        if (myRecipes.length === 0) {
+            exportResult.textContent =
+                "Je hebt nog geen eigen recepten om te exporteren.";
+            return;
+        }
+
+        // Recepten naar de exportservice sturen
+        const response = await fetch("/api/export", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                recipes: myRecipes
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Het exporteren is mislukt."
+            );
+        }
+
+        // Resultaat tonen
+        exportResult.textContent = JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        console.error("Fout bij exporteren:", error);
+
+        exportResult.textContent =
+            error.message || "Er is een probleem bij het exporteren.";
+
+    } finally {
+        exportButton.disabled = false;
+        exportButton.textContent = "Recepten exporteren";
+    }
+});tloggen
 logoutButton.addEventListener("click", () => {
     localStorage.removeItem("token");
 
