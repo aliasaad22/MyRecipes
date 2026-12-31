@@ -134,14 +134,37 @@ app.get("/api/health", (req, res) => {
         status: "OK"
     });
 });
-// Beveiligde testendpoint
-app.get("/api/auth/profile", authMiddleware, (req, res) => {
-    res.status(200).json({
-        message: "Je bent succesvol ingelogd.",
-        userId: req.userId
-    });
-});
+// Beveiligde profielendpoint
+app.get("/api/auth/profile", authMiddleware, async (req, res) => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: { id: req.userId },
+            select: {
+                id: true,
+                name: true,
+                email: true
+            }
+        });
 
+        if (!user) {
+            return res.status(404).json({
+                message: "Gebruiker niet gevonden."
+            });
+        }
+
+        return res.status(200).json({
+            message: "Je bent succesvol ingelogd.",
+            user: user
+        });
+
+    } catch (error) {
+        console.error("Fout bij ophalen gebruikersprofiel:", error);
+
+        return res.status(500).json({
+            message: "Er is een fout opgetreden bij het ophalen van je profiel."
+        });
+    }
+});
 // Alle categorieën ophalen
 app.get("/api/categories", async (req, res) => {
     try {

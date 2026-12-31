@@ -607,3 +607,49 @@ logoutButton.addEventListener("click", () => {
 
     showMessage("Je bent uitgelogd.", true);
 });
+// Inlogsessie herstellen wanneer de pagina opnieuw wordt geladen
+async function restoreSession() {
+    const token = localStorage.getItem("token");
+
+    // Geen opgeslagen token? Dan blijft het loginformulier zichtbaar.
+    if (!token) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/auth/profile", {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        // Token ongeldig of gebruiker niet gevonden.
+        if (!response.ok) {
+            localStorage.removeItem("token");
+            return;
+        }
+
+        // Gebruikersgegevens herstellen.
+        currentUserId = data.user.id;
+
+        // Dashboard opnieuw tonen.
+        authSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        logoutButton.classList.remove("hidden");
+
+        welcomeMessage.textContent = `Welkom, ${data.user.name}!`;
+
+        // Categorieën, recepten en favorieten opnieuw laden.
+        await loadCategories();
+        await loadRecipes();
+        await loadFavorites();
+
+    } catch (error) {
+        console.error("Fout bij herstellen van de inlogsessie:", error);
+    }
+}
+
+// Sessie controleren bij het openen van de pagina.
+restoreSession();
