@@ -1,6 +1,8 @@
+
 const express = require("express");
 const prisma = require("../data/prisma");
 const { getChannel } = require("../events/rabbitmq");
+
 const router = express.Router();
 
 // Alle ingrediënten ophalen
@@ -13,7 +15,6 @@ router.get("/", async (req, res) => {
         });
 
         res.status(200).json(ingredients);
-
     } catch (error) {
         console.error("Fout bij ophalen ingrediënten:", error);
 
@@ -22,15 +23,21 @@ router.get("/", async (req, res) => {
         });
     }
 });
+
 // Nieuw ingrediënt toevoegen
 router.post("/", async (req, res) => {
     try {
         const { name, unit } = req.body;
 
-        // Validatie
-        if (!name || !unit) {
+        // Controleren of beide waarden geldige tekst zijn
+        if (
+            typeof name !== "string" ||
+            typeof unit !== "string" ||
+            !name.trim() ||
+            !unit.trim()
+        ) {
             return res.status(400).json({
-                message: "Naam en eenheid zijn verplicht."
+                message: "Naam en eenheid zijn verplicht en moeten geldige tekst bevatten."
             });
         }
 
@@ -42,25 +49,24 @@ router.post("/", async (req, res) => {
         });
 
         // Event versturen via RabbitMQ
-            const channel = getChannel();
+        const channel = getChannel();
 
-            channel.publish(
-                "myrecipes_events",
-                "ingredient.created",
-                Buffer.from(JSON.stringify({
-                    event: "ingredient.created",
-                    data: ingredient,
-                    createdAt: new Date().toISOString()
-                }))
-            );
+        channel.publish(
+            "myrecipes_events",
+            "ingredient.created",
+            Buffer.from(JSON.stringify({
+                event: "ingredient.created",
+                data: ingredient,
+                createdAt: new Date().toISOString()
+            }))
+        );
 
-            console.log("Event ingredient.created verstuurd!");
+        console.log("Event ingredient.created verstuurd!");
 
-            res.status(201).json({
-                message: "Ingrediënt succesvol toegevoegd!",
-                ingredient
-            });
-
+        res.status(201).json({
+            message: "Ingrediënt succesvol toegevoegd!",
+            ingredient
+        });
     } catch (error) {
         if (error.code === "P2002") {
             return res.status(409).json({
@@ -75,6 +81,7 @@ router.post("/", async (req, res) => {
         });
     }
 });
+
 // Ingrediënt aanpassen
 router.put("/:id", async (req, res) => {
     try {
@@ -88,10 +95,15 @@ router.put("/:id", async (req, res) => {
             });
         }
 
-        // Validatie
-        if (!name || !unit || !name.trim() || !unit.trim()) {
+        // Naam en eenheid controleren
+        if (
+            typeof name !== "string" ||
+            typeof unit !== "string" ||
+            !name.trim() ||
+            !unit.trim()
+        ) {
             return res.status(400).json({
-                message: "Naam en eenheid zijn verplicht."
+                message: "Naam en eenheid zijn verplicht en moeten geldige tekst bevatten."
             });
         }
 
@@ -117,7 +129,6 @@ router.put("/:id", async (req, res) => {
             message: "Ingrediënt succesvol aangepast!",
             ingredient
         });
-
     } catch (error) {
         if (error.code === "P2002") {
             return res.status(409).json({
@@ -132,6 +143,7 @@ router.put("/:id", async (req, res) => {
         });
     }
 });
+
 // Ingrediënt verwijderen
 router.delete("/:id", async (req, res) => {
     try {
@@ -161,7 +173,6 @@ router.delete("/:id", async (req, res) => {
         res.status(200).json({
             message: "Ingrediënt succesvol verwijderd!"
         });
-
     } catch (error) {
         console.error("Fout bij verwijderen ingrediënt:", error);
 
