@@ -10,9 +10,11 @@ const path = require("path");
 
 const app = express();
 const PORT = 3000;
-const INGREDIENTS_SERVICE_URL = "http://localhost:3001";
-const RECIPE_EXPORT_SERVICE_URL = "http://localhost:3002";
+const INGREDIENTS_SERVICE_URL =
+    process.env.INGREDIENTS_SERVICE_URL || "http://localhost:3001";
 
+const RECIPE_EXPORT_SERVICE_URL =
+    process.env.RECIPE_EXPORT_SERVICE_URL || "http://localhost:3002";
 // Middleware
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "../../frontend")));
