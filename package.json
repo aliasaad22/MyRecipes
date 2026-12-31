@@ -1,4 +1,3 @@
-
 {
   "name": "myrecipes",
   "version": "1.0.0",
@@ -6,7 +5,10 @@
   "private": true,
   "scripts": {
     "run": "concurrently \"npm.cmd run run --prefix api-gateway\" \"npm.cmd run run --prefix ingredients-service\" \"npm.cmd run run --prefix recipe-export-service\"",
-   "test": "npm.cmd test --prefix api-gateway && npm.cmd test --prefix ingredients-service && npm.cmd test --prefix recipe-export-service"
+    "test": "npm.cmd test --prefix api-gateway && npm.cmd test --prefix ingredients-service && npm.cmd test --prefix recipe-export-service"
   },
-  "type": "commonjs"
+  "type": "commonjs",
+  "dependencies": {
+    "concurrently": "^10.1.0"
+  }
 }
