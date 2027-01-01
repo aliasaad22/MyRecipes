@@ -658,7 +658,7 @@ exportButton.addEventListener("click", async () => {
         exportButton.disabled = false;
         exportButton.textContent = "Recepten exporteren";
     }
-});tloggen
+})
 logoutButton.addEventListener("click", () => {
     localStorage.removeItem("token");
 
