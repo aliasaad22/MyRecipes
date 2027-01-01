@@ -1,4 +1,6 @@
+
 require("dotenv").config();
+
 const authMiddleware = require("./middleware/authMiddleware");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -13,11 +15,13 @@ const recipeService = require("./business/recipeService");
 
 const app = express();
 const PORT = 3000;
+
 const INGREDIENTS_SERVICE_URL =
     process.env.INGREDIENTS_SERVICE_URL || "http://localhost:3001";
 
 const RECIPE_EXPORT_SERVICE_URL =
     process.env.RECIPE_EXPORT_SERVICE_URL || "http://localhost:3002";
+
 // Middleware
 app.use(express.json());
 
@@ -34,6 +38,7 @@ const apiLimiter = rateLimit({
 app.use("/api", apiLimiter);
 
 app.use(express.static("/frontend"));
+
 // Ingredients Service - alle ingrediënten ophalen
 app.get("/api/ingredients", async (req, res) => {
     try {
@@ -80,6 +85,7 @@ app.post("/api/ingredients", async (req, res) => {
         });
     }
 });
+
 // Ingredients Service - ingrediënt aanpassen
 app.put("/api/ingredients/:id", async (req, res) => {
     try {
@@ -106,6 +112,30 @@ app.put("/api/ingredients/:id", async (req, res) => {
         });
     }
 });
+
+// Ingredients Service - ingrediënt verwijderen
+app.delete("/api/ingredients/:id", async (req, res) => {
+    try {
+        const response = await fetch(
+            `${INGREDIENTS_SERVICE_URL}/api/ingredients/${req.params.id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json(data);
+
+    } catch (error) {
+        console.error("Fout bij verwijderen ingrediënt via API Gateway:", error);
+
+        return res.status(503).json({
+            message: "Ingredients Service is momenteel niet beschikbaar."
+        });
+    }
+});
+
 // Recepten exporteren via Recipe Export Service
 app.post("/api/export", authMiddleware, async (req, res) => {
     try {
@@ -145,6 +175,7 @@ app.post("/api/export", authMiddleware, async (req, res) => {
         });
     }
 });
+
 // Health-check
 app.get("/api/health", (req, res) => {
     res.status(200).json({
@@ -152,6 +183,7 @@ app.get("/api/health", (req, res) => {
         status: "OK"
     });
 });
+
 // Beveiligde profielendpoint
 app.get("/api/auth/profile", authMiddleware, async (req, res) => {
     try {
@@ -183,6 +215,8 @@ app.get("/api/auth/profile", authMiddleware, async (req, res) => {
         });
     }
 });
+
+// Categorieën ophalen
 app.get("/api/categories", async (req, res) => {
     try {
         const categories = await categoryService.getAllCategories();
@@ -310,7 +344,6 @@ app.put("/api/categories/:id", async (req, res) => {
 });
 
 // Nieuw recept toevoegen (alleen voor ingelogde gebruikers)
-
 app.post("/api/recipes", authMiddleware, async (req, res) => {
     try {
         const recipe = await recipeService.createRecipe({
@@ -333,6 +366,7 @@ app.post("/api/recipes", authMiddleware, async (req, res) => {
         });
     }
 });
+
 // Bestaand recept aanpassen (alleen door de eigenaar)
 app.put("/api/recipes/:id", authMiddleware, async (req, res) => {
     try {
@@ -409,6 +443,7 @@ app.put("/api/recipes/:id", authMiddleware, async (req, res) => {
         });
     }
 });
+
 // Favorieten ophalen (alleen voor ingelogde gebruikers)
 app.get("/api/favorites", authMiddleware, async (req, res) => {
     try {
@@ -435,6 +470,7 @@ app.get("/api/favorites", authMiddleware, async (req, res) => {
         });
     }
 });
+
 // Favoriet verwijderen
 app.delete("/api/favorites/:recipeId", authMiddleware, async (req, res) => {
     try {
@@ -482,6 +518,7 @@ app.delete("/api/favorites/:recipeId", authMiddleware, async (req, res) => {
         });
     }
 });
+
 // Favoriet toevoegen
 app.post("/api/favorites/:recipeId", authMiddleware, async (req, res) => {
     try {
@@ -529,6 +566,7 @@ app.post("/api/favorites/:recipeId", authMiddleware, async (req, res) => {
         });
     }
 });
+
 // Recept verwijderen (alleen door de eigenaar)
 app.delete("/api/recipes/:id", authMiddleware, async (req, res) => {
     try {
@@ -572,6 +610,7 @@ app.delete("/api/recipes/:id", authMiddleware, async (req, res) => {
         });
     }
 });
+
 // Eén recept ophalen
 app.get("/api/recipes/:id", async (req, res) => {
     try {
@@ -606,6 +645,7 @@ app.get("/api/recipes/:id", async (req, res) => {
         });
     }
 });
+
 // Alle recepten ophalen
 app.get("/api/recipes", async (req, res) => {
     try {
@@ -738,28 +778,6 @@ app.post("/api/auth/login", async (req, res) => {
         console.error("Fout bij inloggen:", error);
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het inloggen."
-        });
-    }
-});
-// Ingredients Service - ingrediënt verwijderen
-app.delete("/api/ingredients/:id", async (req, res) => {
-    try {
-        const response = await fetch(
-            `${INGREDIENTS_SERVICE_URL}/api/ingredients/${req.params.id}`,
-            {
-                method: "DELETE"
-            }
-        );
-
-        const data = await response.json();
-
-        return res.status(response.status).json(data);
-
-    } catch (error) {
-        console.error("Fout bij verwijderen ingrediënt via API Gateway:", error);
-
-        return res.status(503).json({
-            message: "Ingredients Service is momenteel niet beschikbaar."
         });
     }
 });
