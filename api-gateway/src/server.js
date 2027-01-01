@@ -9,6 +9,7 @@ const prisma = require("./data/prisma");
 const path = require("path");
 const { rateLimit } = require("express-rate-limit");
 const categoryService = require("./business/categoryService");
+const recipeService = require("./business/recipeService");
 
 const app = express();
 const PORT = 3000;
@@ -640,13 +641,12 @@ app.get("/api/recipes/:id", async (req, res) => {
 // Alle recepten ophalen
 app.get("/api/recipes", async (req, res) => {
     try {
-        const recipes = await prisma.recipe.findMany({
-            include: { category: true }
-        });
+        const recipes = await recipeService.getAllRecipes();
 
         return res.status(200).json(recipes);
     } catch (error) {
         console.error("Fout bij ophalen recepten:", error);
+
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het ophalen van recepten."
         });
