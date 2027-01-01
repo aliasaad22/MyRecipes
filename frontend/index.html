@@ -203,6 +203,61 @@
 
             </section>
 
+            <!-- Ingrediënten beheren -->
+            <section class="content-section">
+
+                <h2>Ingrediënten beheren</h2>
+
+                <!-- Ingrediënt toevoegen -->
+                <form id="ingredient-form">
+
+                    <div class="form-group">
+                        <label for="ingredient-name">Naam</label>
+                        <input
+                            type="text"
+                            id="ingredient-name"
+                            name="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ingredient-unit">Eenheid</label>
+                        <input
+                            type="text"
+                            id="ingredient-unit"
+                            name="unit"
+                            placeholder="Bijvoorbeeld: gram, liter, stuk"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="button button-primary">
+                        Ingrediënt toevoegen
+                    </button>
+
+                </form>
+
+                <!-- Ingrediëntenoverzicht -->
+                <div class="section-heading">
+                    <h3>Alle ingrediënten</h3>
+
+                    <button
+                        id="refresh-ingredients"
+                        class="button button-secondary"
+                        type="button"
+                    >
+                        Vernieuwen
+                    </button>
+                </div>
+
+                <div id="ingredients-list">
+                    <p>Ingrediënten worden geladen...</p>
+                </div>
+
+            </section>
+
+
             <!-- Favorieten -->
             <section class="content-section">
                 <h2>Mijn favorieten</h2>
