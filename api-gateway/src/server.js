@@ -4,7 +4,10 @@ require("dotenv").config();
 const authMiddleware = require("./middleware/authMiddleware");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { connectRabbitMQ } = require("./events/rabbitmq");
+const {
+    connectRabbitMQ,
+    getRabbitMQStatus
+} = require("./events/rabbitmq");
 
 const express = require("express");
 const prisma = require("./data/prisma");
@@ -181,6 +184,13 @@ app.get("/api/health", (req, res) => {
     res.status(200).json({
         message: "MyRecipes API Gateway werkt!",
         status: "OK"
+    });
+});
+// RabbitMQ status en ontvangen events ophalen
+app.get("/api/events/status", (req, res) => {
+    return res.status(200).json({
+        service: "RabbitMQ",
+        ...getRabbitMQStatus()
     });
 });
 

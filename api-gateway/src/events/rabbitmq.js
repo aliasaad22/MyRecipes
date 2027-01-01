@@ -6,6 +6,12 @@ const amqp = require("amqplib");
 let connection;
 let channel;
 
+let rabbitmqStatus = {
+    connected: false,
+    receivedEvents: 0,
+    lastEventAt: null
+};
+
 async function connectRabbitMQ() {
     try {
         const rabbitmqUrl = process.env.RABBITMQ_URL.replace(
@@ -16,42 +22,64 @@ async function connectRabbitMQ() {
         connection = await amqp.connect(rabbitmqUrl);
         channel = await connection.createChannel();
 
-        // Exchange gebruiken die ook door Ingredients Service wordt gebruikt
         await channel.assertExchange("myrecipes_events", "topic", {
             durable: true
         });
 
-        // Queue voor API Gateway aanmaken
         const queue = await channel.assertQueue("api_gateway_ingredients", {
             durable: true
         });
 
-        // Luisteren naar ingredient.created events
         await channel.bindQueue(
             queue.queue,
             "myrecipes_events",
             "ingredient.created"
         );
 
+        rabbitmqStatus.connected = true;
+
         console.log("API Gateway verbonden met RabbitMQ!");
 
-        // Events ontvangen
+        connection.on("close", () => {
+            rabbitmqStatus.connected = false;
+            console.log("RabbitMQ verbinding gesloten.");
+        });
+
+        connection.on("error", (error) => {
+            rabbitmqStatus.connected = false;
+            console.error("RabbitMQ fout:", error.message);
+        });
+
         await channel.consume(queue.queue, (message) => {
             if (message !== null) {
-                const event = JSON.parse(message.content.toString());
+                try {
+                    const event = JSON.parse(message.content.toString());
 
-                console.log("RabbitMQ event ontvangen:", event);
+                    rabbitmqStatus.receivedEvents++;
+                    rabbitmqStatus.lastEventAt = new Date().toISOString();
 
-                channel.ack(message);
+                    console.log("RabbitMQ event ontvangen:", event);
+
+                    channel.ack(message);
+                } catch (error) {
+                    console.error("Fout bij verwerken RabbitMQ event:", error);
+                    channel.nack(message, false, false);
+                }
             }
         });
 
     } catch (error) {
+        rabbitmqStatus.connected = false;
         console.error("RabbitMQ verbinding mislukt:", error.message);
         throw error;
     }
 }
 
+function getRabbitMQStatus() {
+    return { ...rabbitmqStatus };
+}
+
 module.exports = {
-    connectRabbitMQ
+    connectRabbitMQ,
+    getRabbitMQStatus
 };
