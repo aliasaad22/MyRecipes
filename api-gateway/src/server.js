@@ -7,6 +7,7 @@ const { connectRabbitMQ } = require("./events/rabbitmq");
 const express = require("express");
 const prisma = require("./data/prisma");
 const path = require("path");
+const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 const PORT = 3000;
@@ -17,6 +18,19 @@ const RECIPE_EXPORT_SERVICE_URL =
     process.env.RECIPE_EXPORT_SERVICE_URL || "http://localhost:3002";
 // Middleware
 app.use(express.json());
+
+const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        message: "Te veel aanvragen. Probeer het later opnieuw."
+    }
+});
+
+app.use("/api", apiLimiter);
+
 app.use(express.static("/frontend"));
 // Ingredients Service - alle ingrediënten ophalen
 app.get("/api/ingredients", async (req, res) => {
