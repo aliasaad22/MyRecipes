@@ -5,7 +5,7 @@ require("dotenv").config();
 const app = express();
 const apiKeyMiddleware = require("./middleware/apiKeyMiddleware");
 
-const PORT = 3002;
+const PORT = process.env.PORT || 3002;
 
 app.use(express.json());
 
@@ -38,7 +38,11 @@ app.post("/api/export", (req, res) => {
     });
 });
 
-// Server starten
-app.listen(PORT, () => {
-    console.log(`Recipe Export Service draait op http://localhost:${PORT}`);
-});
+// Server starten wanneer dit bestand rechtstreeks wordt uitgevoerd
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Recipe Export Service draait op http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;
