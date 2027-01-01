@@ -8,6 +8,7 @@ const express = require("express");
 const prisma = require("./data/prisma");
 const path = require("path");
 const { rateLimit } = require("express-rate-limit");
+const categoryService = require("./business/categoryService");
 
 const app = express();
 const PORT = 3000;
@@ -181,13 +182,14 @@ app.get("/api/auth/profile", authMiddleware, async (req, res) => {
         });
     }
 });
-// Alle categorieën ophalen
 app.get("/api/categories", async (req, res) => {
     try {
-        const categories = await prisma.category.findMany();
+        const categories = await categoryService.getAllCategories();
+
         return res.status(200).json(categories);
     } catch (error) {
         console.error("Fout bij ophalen categorieën:", error);
+
         return res.status(500).json({
             message: "Er is een fout opgetreden bij het ophalen van categorieën."
         });
