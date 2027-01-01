@@ -139,6 +139,28 @@
                 </li>
             </ul>
         </section>
+        <!-- RabbitMQ Events -->
+        <section class="content-section">
+            <h2>RabbitMQ Events</h2>
+
+            <p>
+                De API Gateway ontvangt events van de Ingredients Service
+                via RabbitMQ. De statusroute toont de verbinding en het
+                aantal ontvangen events.
+            </p>
+
+            <ul>
+                <li>
+                    <strong>GET</strong> /api/events/status
+                    — RabbitMQ-status en ontvangen events ophalen.
+                </li>
+            </ul>
+
+            <p>
+                De response bevat de verbindingsstatus, het aantal ontvangen
+                events en het tijdstip van het laatste ontvangen event.
+            </p>
+        </section>
 
         <!-- Beveiliging -->
         <section class="content-section">
