@@ -12,6 +12,7 @@ const showRegisterButton = document.getElementById("show-register");
 const registerForm = document.getElementById("register-form");
 const loginForm = document.getElementById("login-form");
 const recipeForm = document.getElementById("recipe-form");
+const categorySelect = document.getElementById("recipe-category");
 
 const message = document.getElementById("message");
 const logoutButton = document.getElementById("logout-button");

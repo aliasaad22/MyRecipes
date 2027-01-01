@@ -8,6 +8,28 @@ async function findAll() {
     });
 }
 
+async function findCategoryById(categoryId) {
+    return prisma.category.findUnique({
+        where: { id: categoryId }
+    });
+}
+
+async function create(data) {
+    return prisma.recipe.create({
+        data: {
+            title: data.title,
+            description: data.description,
+            userId: data.userId,
+            categoryId: data.categoryId
+        },
+        include: {
+            category: true
+        }
+    });
+}
+
 module.exports = {
-    findAll
+    findAll,
+    findCategoryById,
+    create
 };
